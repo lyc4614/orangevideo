@@ -172,9 +172,10 @@
     color: var(--c-accent); font-size: 30px; font-weight: 900; letter-spacing: .04em;
     box-shadow: 0 0 34px rgba(127,227,245,.20); }
 
-  .split article + article::after { content: "→"; position: absolute; left: -48px; top: 44%;
+  /* 间距要给箭头留出站位：62px 的缝里塞一个 58px 的箭头，会直接压到左卡边上 */
+  .split article + article::after { content: "→"; position: absolute; left: -92px; top: 42%;
     color: rgba(127,227,245,.85); font-size: 58px; line-height: 1; }
-  .split { gap: 62px; }
+  .split { gap: 128px; }
 
   .ladder { align-items: end; align-content: end; }
   /* 列宽平分、柱子本体收窄居中：固定 6 列时 3 根柱子会全挤在左半边 */
@@ -198,9 +199,15 @@
   .meter i::after { content: ""; position: absolute; right: -3px; top: 50%;
     width: 18px; height: 18px; margin-top: -9px; border-radius: 50%;
     background: #CFF6FF; box-shadow: 0 0 22px rgba(127,227,245,.95); }
-  .ring .meter { width: 116px; height: 116px; border-radius: 50%;
+  /* 单值环形：卡片收窄居中，环放大到 300px 才看得出比例。
+     116px 的小环放在通栏单卡里，会缩在左下角、右边空一大片 */
+  .items.ring { grid-template-columns: minmax(0, 660px); justify-content: center; }
+  .items.ring article { align-items: center; text-align: center; min-height: 0;
+    padding: 30px 36px 26px; gap: 6px; }
+  .items.ring .note::before { display: none; }
+  .ring .meter { width: 300px; height: 300px; border-radius: 50%; margin-top: 20px;
     background: conic-gradient(#7FE3F5 var(--pct), rgba(140,190,225,.16) var(--pct)); }
-  .ring .meter i { width: 86px; height: 86px; margin: 15px; border-radius: 50%;
+  .ring .meter i { width: 224px; height: 224px; margin: 38px; border-radius: 50%;
     background: #101a26; }
   .ring .meter i::after { display: none; }
 
@@ -304,9 +311,11 @@
     const items = shot.items ?? [];
     const cards = element("div", `items ${shot.type ?? ""}${items.length > 3 ? " dense" : ""}`);
     // 胶囊行要排成一行，5 颗挤进 3 列会折出第二行、左边吊着；
-    // 其余组件按卡片数取列，否则两张卡的对比镜只占 2/3 宽
+    // 其余组件按卡片数取列，否则两张卡的对比镜只占 2/3 宽。
+    // 四张卡必须两列：3 列会排成 3+1，第二行左边孤零零吊一张，比窄卡更难看
     const columns = shot.type === "subj" ? (items.length || 1)
-      : shot.type === "ladder" ? (items.length || 1) : Math.min(3, items.length || 1);
+      : shot.type === "ladder" ? (items.length || 1)
+      : items.length === 4 ? 2 : Math.min(3, items.length || 1);
     cards.style.setProperty("--columns", columns);
 
     // hbars 的 pct 有时写的是「人数」（180/242/284…），直接当宽度会被裁成满格 ——
