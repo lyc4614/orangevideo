@@ -64,7 +64,9 @@
   /* ── 卡片本体 ───────────────────────────────────────────
      三层叠出来：左上品牌色晕 → 主体渐变 → 顶部 1px 高光。
      入场/生长全靠 __render 按 t 算，不用 CSS transition（逐帧截图不认过渡） */
-  article { position: relative; display: flex; flex-direction: column; justify-content: center;
+  /* 内容顶部对齐而不是垂直居中：并排两张卡时，一张三行（带 note）、一张两行，
+     各自居中会把两边的 label 顶到不同高度，一眼就不齐。贴顶后 label 永远同线 */
+  article { position: relative; display: flex; flex-direction: column; justify-content: flex-start;
     gap: 18px; min-height: 346px; min-width: 0; padding: 46px 46px 42px;
     border: 1px solid var(--c-line); border-radius: 24px; overflow-wrap: anywhere;
     background:
@@ -104,6 +106,7 @@
   .items.dense .label { font-size: 34px; }
 
   .band { gap: 8px; }
+  .band.single { grid-template-columns: minmax(0, 780px); justify-content: center; }
   .band article { border-radius: 10px; border-top: 5px solid rgba(127,227,245,.9); }
   .band article::before, .hbars article::before { display: none; }
 
@@ -310,6 +313,8 @@
 
     const items = shot.items ?? [];
     const cards = element("div", `items ${shot.type ?? ""}${items.length > 3 ? " dense" : ""}`);
+    // band 只有一张卡时不能通栏：内容全挤在左边、右边空一大片。收窄居中（track 要留全宽给进度条）
+    if (items.length === 1 && shot.type === "band") cards.classList.add("single");
     // 胶囊行要排成一行，5 颗挤进 3 列会折出第二行、左边吊着；
     // 其余组件按卡片数取列，否则两张卡的对比镜只占 2/3 宽。
     // 四张卡必须两列：3 列会排成 3+1，第二行左边孤零零吊一张，比窄卡更难看
