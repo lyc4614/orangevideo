@@ -45,7 +45,7 @@
     border-radius: 14px; background: rgba(4,8,13,.62); font-size: 62px; }
   /* 标题必须单行：106px × 16 字 = 1696 > 1680 可用宽，就差 16px，
      「阶」会孤零零坠到第二行（中文最丑的排版）。字号由 JS 按字数算，这里锁死不折行 */
-  h1 { position: absolute; left: 120px; right: 120px; top: 106px; margin: 0;
+  h1 { position: absolute; left: 120px; right: 120px; top: 116px; margin: 0;
     font-size: 106px; line-height: 1.18; font-weight: 900; letter-spacing: .01em;
     overflow-wrap: normal; white-space: nowrap;
     text-shadow: 0 8px 40px rgba(0,0,0,.55); will-change: transform, opacity; }
@@ -54,9 +54,29 @@
     height: var(--lineH, 0%); opacity: var(--lineO, 0);
     border-radius: 4px;
     background: linear-gradient(180deg, var(--c-accent), rgba(127,227,245,.05)); }
+  /* 大字镜必须居中：参考版的整屏大字是居中的，继承 h1 的默认左对齐会变成
+     「左边一坨、右边空一片」，短句（7～9 字）尤其明显 */
   .plain h1 { left: 120px; right: 120px; top: 47%; transform: translateY(-50%);
-    font-size: 132px; line-height: 1.18; text-shadow: 0 10px 46px rgba(0,0,0,.6); }
+    text-align: center; font-size: 112px; line-height: 1.24;
+    text-shadow: 0 10px 46px rgba(0,0,0,.6); }
   .plain h1::before { display: none; }
+
+  /* ── 眉标：标题上方那行「— 段位在哪」，交代这一镜在讲哪一块 ──
+     参考版式里它一直在，比竖条更克制，也让人知道进度走到哪了 */
+  .kicker { position: absolute; left: 122px; top: 72px; font-size: 27px; font-weight: 700;
+    color: var(--c-dim); letter-spacing: .09em; opacity: 0; will-change: opacity, transform; }
+  .kicker::before { content: "— "; color: rgba(127,227,245,.5); }
+
+  /* 标题里的关键词：只有数字/结论染色，整句白色。参考版每一镜都这么切 */
+  h1 .hl { color: var(--c-accent); }
+
+  /* 大字镜的第二行：第一行白、第二行青，居中两行 */
+  .plain h1 .line2 { display: block; color: var(--c-accent); }
+
+  /* 卡片下方的结论行：比 note 更独立，用来收一句「所以呢」 */
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 208px; text-align: center;
+    font-size: 31px; font-weight: 700; color: var(--c-mute); letter-spacing: .02em;
+    opacity: 0; will-change: opacity, transform; }
 
   .items { position: absolute; inset: 316px 120px 206px; display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 30px; align-content: center; }
@@ -67,47 +87,51 @@
   /* 内容顶部对齐而不是垂直居中：并排两张卡时，一张三行（带 note）、一张两行，
      各自居中会把两边的 label 顶到不同高度，一眼就不齐。贴顶后 label 永远同线 */
   article { position: relative; display: flex; flex-direction: column; justify-content: flex-start;
-    gap: 18px; min-height: 346px; min-width: 0; padding: 46px 46px 42px;
-    border: 1px solid var(--c-line); border-radius: 24px; overflow-wrap: anywhere;
-    background:
-      radial-gradient(420px 260px at 8% 0%, rgba(127,227,245,.10), rgba(0,0,0,0) 70%) padding-box,
-      linear-gradient(180deg, rgba(30,48,68,.94), rgba(9,16,25,.96)) padding-box;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 22px 52px rgba(0,0,0,.48);
+    gap: 14px; min-height: 320px; min-width: 0; padding: 36px 40px 32px;
+    border: 1px solid rgba(140,190,225,.13); border-radius: 14px; overflow-wrap: anywhere;
+    background: linear-gradient(180deg, rgba(18,28,40,.66), rgba(9,15,23,.76));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
     will-change: transform, opacity; }
-  /* 顶部高光线：从 0 长到 64px，是卡片的「活」的来源之一。宽度由 __render 写 --lineW */
-  article::before { content: ""; position: absolute; left: 46px; top: 0; height: 3px;
-    width: var(--lineW, 0px); border-radius: 0 0 3px 3px;
-    background: linear-gradient(90deg, rgba(127,227,245,.95), rgba(127,227,245,.10)); }
-  /* 右上角序号：给每张卡一个位置感，也让同款卡片看起来不一样 */
-  article .rank { position: absolute; right: 34px; top: 26px; font-size: 30px; font-weight: 900;
-    letter-spacing: .06em; color: rgba(127,227,245,.30); font-variant-numeric: tabular-nums; }
-  /* 斜扫光：入场时从左到右扫一遍，只扫一次 */
-  article .sweep { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
-    pointer-events: none; }
-  article .sweep i { position: absolute; top: -60%; left: 0; width: 210px; height: 220%;
-    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.15),
-      rgba(255,255,255,0)); transform: rotate(16deg) translateX(-320px); }
+  /* 激活态：同一组里「现在讲的就是这张」，底色抬亮 + 青边 + 外发光。
+     参考版靠这个而不是靠序号来指路 */
+  article.on { background: linear-gradient(180deg, rgba(27,57,80,.88), rgba(13,31,46,.94));
+    border-color: rgba(127,227,245,.56);
+    box-shadow: 0 0 46px rgba(127,227,245,.16), inset 0 0 36px rgba(127,227,245,.055); }
+  article.on .label { color: #E8F5FB; }
+  /* 顶部高光线、角标序号、斜扫光：参考版式里全都没有。
+     位置感靠「激活态」交代，扫光会让人误以为卡在加载 */
+  article::before { display: none; }
+  article .rank { display: none; }
+  article .sweep { display: none; }
 
+  /* 1～2 张卡的镜头：卡片要撑到内容区 60% 以上（558×0.6≈335），
+     322 的卡浮在中间上下一共空 236px，看着像没装满。4 张卡的网格
+     会排成两行，撑高反而溢出，所以只给 ≤2 张的镜加高 */
+  .items.few article { min-height: 358px; }
+  /* 只有「小标题 + 数字」两块内容的卡（没有 note），贴顶放下半张会空掉一截，
+     改成整块居中。带 note 的卡不动：它们靠两端锚定 */
+  .items.band.few article:not(:has(.note)) { justify-content: center; }
   .full article:only-child { min-height: 364px; padding-inline: 60px; }
-  .full article:only-child .value { font-size: 118px; }
-  .full article:only-child .value.long { font-size: 85px; }
-  .label { font-size: 38px; line-height: 1.24; font-weight: 700; color: var(--c-dim);
-    letter-spacing: .02em; }
-  .value { font-size: 92px; line-height: 1.04; font-weight: 900; color: #fff; letter-spacing: .01em;
-    font-variant-numeric: tabular-nums; text-shadow: 0 0 44px rgba(127,227,245,.40); }
-  .value.long { font-size: 61px; line-height: 1.15; }
+  .full article:only-child .value { font-size: 96px; }
+  .full article:only-child .value.long { font-size: 70px; }
+  .label { font-size: 33px; line-height: 1.26; font-weight: 700; color: var(--c-dim);
+    letter-spacing: .03em; }
+  /* 数值去掉青光大字：参考版是纯白、只比标题小一档，靠排版压场而不是靠发光 */
+  .value { font-size: 78px; line-height: 1.06; font-weight: 900; color: #fff; letter-spacing: .01em;
+    font-variant-numeric: tabular-nums; }
+  .value.long { font-size: 52px; line-height: 1.2; }
   .value .num { font-variant-numeric: tabular-nums; }
-  .note { font-size: 34px; line-height: 1.3; font-weight: 700; color: var(--c-mute);
-    letter-spacing: .02em; padding-left: 22px; position: relative; }
-  .note::before { content: ""; position: absolute; left: 0; top: 15px;
-    width: 10px; height: 10px; border-radius: 50%; background: rgba(127,227,245,.55); }
-  .items.dense article { min-height: 168px; padding: 26px 30px; gap: 12px; }
-  .items.dense .value { font-size: 68px; }
-  .items.dense .label { font-size: 34px; }
+  .note { font-size: 28px; line-height: 1.34; font-weight: 700; color: var(--c-mute);
+    letter-spacing: .02em; padding-left: 20px; position: relative; }
+  .note::before { content: ""; position: absolute; left: 0; top: 13px;
+    width: 9px; height: 9px; border-radius: 50%; background: rgba(127,227,245,.55); }
+  .items.dense article { min-height: 168px; padding: 26px 30px; gap: 10px; }
+  .items.dense .value { font-size: 54px; }
+  .items.dense .label { font-size: 29px; }
 
   .band { gap: 8px; }
   .band.single { grid-template-columns: minmax(0, 780px); justify-content: center; }
-  .band article { border-radius: 10px; border-top: 5px solid rgba(127,227,245,.9); }
+  .band article { border-radius: 14px; }
   .band article::before, .hbars article::before { display: none; }
 
   /* 胶囊行不该套在卡片里：三张空卡各装一颗胶囊，等于三个空盒子。
@@ -129,7 +153,28 @@
     width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
     background: var(--c-accent); box-shadow: 0 0 14px rgba(127,227,245,.9); }
 
-  .track .meter { height: 36px; margin-top: 22px; }
+  /* 区间轨道：一根满格的条 + 条两端各一个端点数字，才看得出「从哪到哪」。
+     之前只有一根从头灌到尾的条、端点数字只写在 value 里，条形等于没说话 */
+  .items.track { grid-template-columns: 1fr; }
+  .items.track article { justify-content: space-between; gap: 0;
+    min-height: 372px; padding: 44px 56px 40px; }
+  .tk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+  .tk-head .value { font-size: 92px; }
+  .rail { display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; column-gap: 34px; }
+  .rail .end { font-size: 38px; font-weight: 800; letter-spacing: .01em;
+    color: var(--c-ink); opacity: .78; font-variant-numeric: tabular-nums; }
+  .rail .meter { height: 16px; margin: 0; border-radius: 10px; }
+  /* 区间的两个端点就是主角：value 里已经写了「584 → 562」，再在右侧来一遍大字
+     等于同一组数说三遍，所以区间模式不挂 value，把端点放大到 64px 顶上去 */
+  .items.track article.range .rail .end { font-size: 64px; opacity: 1; }
+  .items.track article.range .rail .meter { height: 20px; }
+  /* 两端各一颗静态圆点，标出量程边界；末端那颗亮的是当前值 */
+  .rail .meter::before, .rail .meter::after { content: ""; position: absolute; top: 50%;
+    width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+    background: rgba(140,190,225,.55); }
+  .rail .meter::before { left: -6px; }
+  .rail .meter::after { right: -6px; }
   /* 行高上限 200 + 整块居中：min-height:108 会让 2 行只占 41%，上下空一大片。
      注意 minmax(108px, min(200px,1fr)) 里的 min() 在网格轨道里跟 1fr 混算会退化，
      实测就是钉死在 108 —— 所以改成 1fr 出满、再用 max-height 收整块 */
@@ -137,17 +182,15 @@
     grid-auto-rows: minmax(0, 1fr); align-content: center; max-height: 480px; }
   .items.hbars article { display: grid; align-items: center;
     grid-template-columns: 26% 1fr 17%; min-height: 108px;
-    padding: 16px 42px; border-radius: 18px;
-    background:
-      linear-gradient(90deg, rgba(127,227,245,.05), rgba(0,0,0,0) 45%) padding-box,
-      linear-gradient(90deg, rgba(28,44,63,.88), rgba(10,17,26,.78)) padding-box;
-    border: 1px solid rgba(140,190,225,.16);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 14px 34px rgba(0,0,0,.34); }
+    padding: 16px 42px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(24,38,55,.80), rgba(10,17,26,.76));
+    border: 1px solid rgba(140,190,225,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   /* 条形行左侧那道竖条，长度随条形生长 */
   .items.hbars article::after { content: ""; position: absolute; left: 0; top: 18%; bottom: 18%;
     width: 4px; border-radius: 0 4px 4px 0; background: rgba(127,227,245,.75); }
-  .hbars .label { font-size: 44px; color: var(--c-ink); }
-  .hbars .value { font-size: 48px; }
+  .hbars .label { font-size: 38px; color: var(--c-ink); }
+  .hbars .value { font-size: 44px; }
   .hbars .meter { grid-area: 1 / 2; }
   .hbars .value { grid-area: 1 / 3; text-align: right; }
   .hbars .note { grid-column: 1 / -1; font-size: 27px; margin-top: -6px; padding-left: 0; }
@@ -160,14 +203,14 @@
      观众会读反（visual-rules 七·色板）。 */
   /* 中间要塞一个 84px 的 VS 章，gap 96 时它左右各只剩 6px、贴着卡片边 */
   .versus { gap: 132px; }
+  /* 对比卡固定三段（label / 大字 / note）：贴顶对齐后底边会空出一截，
+     卡看着像没装满。改成两端锚定 —— label 仍严格同线，note 落在卡底，
+     中间的大字自然居中 */
+  .versus article { justify-content: space-between; }
   .versus article.bad {
-    background:
-      radial-gradient(420px 260px at 8% 0%, rgba(246,190,206,.13), rgba(0,0,0,0) 70%) padding-box,
-      linear-gradient(180deg, rgba(40,50,74,.92), rgba(12,16,26,.94)) padding-box;
+    background: linear-gradient(180deg, rgba(40,50,74,.80), rgba(12,16,26,.86));
     border-color: rgba(246,190,206,.34); }
-  .versus article.bad::before {
-    background: linear-gradient(90deg, #F6BECE, rgba(246,190,206,.15)); }
-  .versus article.bad .rank { color: rgba(246,190,206,.34); }
+  .versus article.bad .label { color: #F3CEDA; }
   /* 两卡之间的 VS 圆章 */
   .vs-badge { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px;
     margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center;
@@ -189,8 +232,8 @@
   .items.ladder article::after { content: ""; position: absolute; left: 28px; right: 28px;
     top: 0; height: 3px; border-radius: 0 0 3px 3px;
     background: linear-gradient(90deg, rgba(127,227,245,.85), rgba(127,227,245,.12)); }
-  .ladder .value { font-size: 62px; }
-  .ladder .label { font-size: 32px; }
+  .ladder .value { font-size: 52px; }
+  .ladder .label { font-size: 29px; }
 
   .meter { height: 20px; background: rgba(140,190,225,.16); border-radius: 12px;
     overflow: visible; position: relative;
@@ -204,14 +247,24 @@
     background: #CFF6FF; box-shadow: 0 0 22px rgba(127,227,245,.95); }
   /* 单值环形：卡片收窄居中，环放大到 300px 才看得出比例。
      116px 的小环放在通栏单卡里，会缩在左下角、右边空一大片 */
-  .items.ring { grid-template-columns: minmax(0, 660px); justify-content: center; }
-  .items.ring article { align-items: center; text-align: center; min-height: 0;
-    padding: 30px 36px 26px; gap: 6px; }
+  /* 环形改成「环 + 环心数字 + 右侧说明」：数值浮在环外面时，
+     一半画面是空环，信息密度撑不住一镜。用 grid 把 value/meter 叠进左列，
+     DOM 顺序（label→value→note→meter）不用动 */
+  .items.ring { grid-template-columns: minmax(0, 1040px); justify-content: center; }
+  .items.ring article { display: grid; grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto auto; align-items: center; justify-items: start;
+    column-gap: 64px; row-gap: 14px; min-height: 396px;
+    padding: 40px 56px; text-align: left; }
+  .items.ring .label { grid-area: 1 / 2; align-self: end; font-size: 36px; }
+  .items.ring .value { grid-area: 1 / 1 / 3 / 2; align-self: center; justify-self: center;
+    z-index: 2; font-size: 88px; }
+  .items.ring .note { grid-area: 2 / 2; align-self: start; max-width: 620px; font-size: 33px; }
   .items.ring .note::before { display: none; }
-  .ring .meter { width: 300px; height: 300px; border-radius: 50%; margin-top: 20px;
-    background: conic-gradient(#7FE3F5 var(--pct), rgba(140,190,225,.16) var(--pct)); }
-  .ring .meter i { width: 224px; height: 224px; margin: 38px; border-radius: 50%;
-    background: #101a26; }
+  .ring .meter { grid-area: 1 / 1 / 3 / 2; align-self: center;
+    width: 300px; height: 300px; margin: 0; border-radius: 50%;
+    background: conic-gradient(#7FE3F5 var(--pct), rgba(140,190,225,.15) var(--pct)); }
+  .ring .meter i { width: 226px; height: 226px; margin: 37px; border-radius: 50%;
+    background: #0d1621; }
   .ring .meter i::after { display: none; }
 
   /* 字幕条按「稳保公办 / 学区择校」的做法：贴着文字收缩的胶囊，不是通栏底色带。
@@ -300,19 +353,36 @@
     frame.append(element("div", "vig"));
 
     let title = null;
+    // 眉标：标题上方那行「— 段位在哪」，交代这一镜在讲哪一块
+    let kicker = null;
+    if (shot.kicker && shot.mode !== "full") {
+      kicker = element("div", "kicker", shot.kicker);
+      frame.append(kicker);
+    }
     // 满幅图卡镜：标题烤在图上，屏幕层不要再叠一遍（计划里给的是占位标题）
     const showTitle = shot.title && !(shot.mode === "full" && shot.img);
     if (showTitle) {
-      title = element("h1", "", shot.title);
-      // 按字数定字号，保证一行放得下（可用宽 1680，全角字约 1em）
-      const cap = shot.mode === "plain" ? 132 : 106;
-      const n = [...shot.title].length || 1;
-      title.style.fontSize = `${Math.max(54, Math.min(cap, Math.floor(1620 / n)))}px`;
+      title = element("h1");
+      // hi：标题里要染青的那一段（数字或结论）；line2：大字镜的第二行
+      if (shot.hi && shot.title.includes(shot.hi)) {
+        const [head, tail] = shot.title.split(shot.hi);
+        if (head) title.append(document.createTextNode(head));
+        title.append(element("span", "hl", shot.hi));
+        if (tail) title.append(document.createTextNode(tail));
+      } else {
+        title.append(document.createTextNode(shot.title));
+      }
+      if (shot.line2) title.append(element("span", "line2", shot.line2));
+      // 按最长那一行定字号，保证单行放得下（可用宽 1680，全角字约 1em）
+      const cap = shot.mode === "plain" ? 112 : 106;
+      const n = Math.max([...shot.title].length, [...(shot.line2 ?? "")].length) || 1;
+      title.style.fontSize = `${Math.max(48, Math.min(cap, Math.floor(1620 / n)))}px`;
       frame.append(title);
     }
 
     const items = shot.items ?? [];
     const cards = element("div", `items ${shot.type ?? ""}${items.length > 3 ? " dense" : ""}`);
+    if (items.length <= 3) cards.classList.add("few");
     // band 只有一张卡时不能通栏：内容全挤在左边、右边空一大片。收窄居中（track 要留全宽给进度条）
     if (items.length === 1 && shot.type === "band") cards.classList.add("single");
     // 胶囊行要排成一行，5 颗挤进 3 列会折出第二行、左边吊着；
@@ -335,6 +405,7 @@
     const cardsBuilt = items.map((item, index) => {
       const article = element("article");
       if (item.bad) article.classList.add("bad");   // 粉色 = 错的那一边，显式标注
+      if (item.on) article.classList.add("on");     // 青色 = 这一句正在讲的那张
       const shownHeight = 250 + index * ladderStep;
       article.style.setProperty("--height", `${shownHeight}px`);
 
@@ -347,16 +418,26 @@
       sweep.append(sweepBar);
       article.append(sweep);
 
+      // track 的 label 和数字排成一行（左小字 / 右大字），上面留白给铁路；
+      // 其余组件的 label、value 直接落进卡片
+      const isTrack = shot.type === "track";
+      const head = isTrack ? element("div", "tk-head") : article;
+
       const labelEl = element("div", "label", item.label);
-      article.append(labelEl);
+      head.append(labelEl);
+
+      // 区间模式：value 里的「584 → 562」已经由轨道两端摊开，再在右上角来一遍
+      // 同一组数就是三遍。这种情况不挂 value，端点数字放大顶上
+      const rangeMode = isTrack && !!item.lo && !!item.hi
+        && String(item.value ?? "").includes("→");
+      if (isTrack && rangeMode) article.classList.add("range");
 
       let value = null;
-      if (item.value !== undefined) {
+      if (item.value !== undefined && !rangeMode) {
         value = buildValue(item.value);
-        article.append(value.wrap);
+        head.append(value.wrap);
       }
-      const noteEl = item.note ? element("div", "note", item.note) : null;
-      if (noteEl) article.append(noteEl);
+      if (isTrack) article.append(head);
 
       let meter = null;
       let fill = null;
@@ -369,8 +450,20 @@
           ? (100 * (Number(item.pct) || 0)) / maxPct
           : (Number(item.pct) || 0);
         if (shot.type === "ring") meter.style.setProperty("--pct", "0%");
-        article.append(meter);
+        if (isTrack) {
+          // 量程两端各挂一个端点数字，条才有刻度感
+          const rail = element("div", "rail");
+          if (item.lo) rail.append(element("div", "end lo", item.lo));
+          rail.append(meter);
+          if (item.hi) rail.append(element("div", "end hi", item.hi));
+          article.append(rail);
+        } else {
+          article.append(meter);
+        }
       }
+
+      const noteEl = item.note ? element("div", "note", item.note) : null;
+      if (noteEl) article.append(noteEl);
 
       cards.append(article);
       return {
@@ -388,8 +481,14 @@
       cards.append(vsBadge);
     }
     frame.append(cards);
+    // 卡片下方的结论行，放在最后挂，保证盖在卡片阴影之上
+    let foot = null;
+    if (shot.foot) {
+      foot = element("div", "foot", shot.foot);
+      frame.append(foot);
+    }
     stage.insertBefore(frame, bar);
-    return { shot, frame, items, cards: cardsBuilt, title, image, vsBadge };
+    return { shot, frame, items, cards: cardsBuilt, title, kicker, foot, image, vsBadge };
   }
 
   const frames = data.shots.map(buildShot);
@@ -412,17 +511,12 @@
       el.style.height = `${Math.max(0, card.shownHeight * grow)}px`;
       el.style.filter = grow < 0.999 ? `saturate(${0.6 + 0.4 * grow})` : "";
     } else {
+      // 位移收到 14px、不再缩放：参考版的卡是「浮上来」而不是「弹出来」，
+      // 3% 的放大在逐帧里看着像抖一下
       el.style.opacity = enter;
-      const y = (1 - e) * 34 + breath;
-      const s = 0.945 + 0.055 * e;
-      el.style.transform = `translateY(${y.toFixed(2)}px) scale(${s.toFixed(4)})`;
+      const y = (1 - e) * 14 + breath;
+      el.style.transform = `translateY(${y.toFixed(2)}px)`;
     }
-
-    // 顶部高光线
-    const line = easeOut(seg(time, t0 + card.index * 0.09 + 0.12, 0.45));
-    el.style.setProperty("--line", `${line * 64}px`);
-    const before = el; // ::before 宽度用 CSS 变量驱动
-    before.style.setProperty("--lineW", `${(line * 64).toFixed(1)}px`);
 
     // 内部依次出场：小字 → 数字 → 说明 → 条形
     const pLabel = easeOut(seg(time, t0 + card.index * 0.09 + 0.06, 0.42));
@@ -458,15 +552,6 @@
       card.meter.style.opacity = clamp01(pBar * 3);
     }
 
-    // 斜扫光：入场后 0.15s 起扫 0.75s，只扫一次
-    const sweep = seg(time, t0 + card.index * 0.09 + 0.15, 0.75);
-    if (sweep > 0 && sweep < 1) {
-      card.sweepBar.style.transform =
-        `rotate(16deg) translateX(${lerp(-320, 900, easeInOut(sweep)).toFixed(0)}px)`;
-      card.sweepBar.style.opacity = 1;
-    } else {
-      card.sweepBar.style.opacity = 0;
-    }
   }
 
   let lastActive = null;
@@ -480,6 +565,13 @@
 
     const t0 = active.shot.t0;
     const dur = active.shot.t1 - active.shot.t0;
+
+    // 眉标先浮上来：它比标题早 0.1s，让「这段在讲什么」先落到观众眼里
+    if (active.kicker) {
+      const pk = easeOut(seg(time, t0 - 0.06, 0.40));
+      active.kicker.style.opacity = pk * 0.92;
+      active.kicker.style.transform = `translateY(${(1 - pk) * 8}px)`;
+    }
 
     // 标题入场 + 竖条生长
     if (active.title) {
@@ -500,6 +592,13 @@
     }
 
     for (const card of active.cards) applyCard(card, time, t0, dur);
+
+    // 结论行最后落：卡片都到位了再说「所以呢」
+    if (active.foot) {
+      const pf = easeOut(seg(time, t0 + 0.58, 0.50));
+      active.foot.style.opacity = pf;
+      active.foot.style.transform = `translateY(${(1 - pf) * 10}px)`;
+    }
 
     // VS 章等两张卡都站住了才落进来（0.62s 起），否则一开场它就是画面里唯一的东西
     if (active.vsBadge) {
