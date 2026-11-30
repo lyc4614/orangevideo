@@ -135,6 +135,16 @@ python "path/to/orangevideo/scripts/check_spec.py" data/cues.json
 - `blur` 用 `type` 与 `items`。模板接收 `band`、`track`、`ring`、`hbars`、`ladder`、
   `split`、`versus`、`subj`。量化的 `track`、`ring`、`hbars` 每项填 `pct`，范围 0–100。
   每项可填 `value`、`note` 和基于原音频的 `at`。只有标题的强调镜头用 `plain`。
+- 版式相关的可选字段（不填就走默认）：
+  | 字段 | 位置 | 作用 |
+  |---|---|---|
+  | `kicker` | 镜级 | 左上角眉标「— 罗湖区 · 四个梯度」，交代这一镜在讲哪一块。只挂 `blur` |
+  | `hi` | 镜级 | 标题里要染青的那一段（数字或结论），必须是 `title` 的子串 |
+  | `line2` | 镜级 | `plain` 的第二行，整行染青 |
+  | `foot` | 镜级 | 卡片下方的结论行，比 `note` 更独立，收一句「所以呢」 |
+  | `items[].lo` / `hi` | `track` | 轨道量程两端的端点数字。`value` 含 `→` 时会自动省掉右上角大字 |
+  | `items[].on` | 任意 | 这张卡是「这一句正在讲的」，抬亮底色 + 青边 |
+  | `items[].bad` | 任意 | 粉色 = 错的那一边，只能显式标，别按位置轮 |
 - `prepare_video.py` 会校验字幕和镜头时长、素材路径、动画锚点及镜头配比，生成 `index.html` 与 `video-data.js`。
   只有一两镜的短样片按语义制作。
 
