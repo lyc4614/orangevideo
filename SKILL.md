@@ -63,9 +63,12 @@ agent_created: true
 4. **颜色只有两种意思**：青 `#7FE3F5` = 正确/被强调/关键结论，粉 `#F6BECE` = 误区/例外/被否决的那边。
    粉色绝不能拿去标「最高分」「最优选」，观众会读反。
 5. **字幕**：单行、句尾不带标点、`rgba(2,5,9,.60)` 半透明条，压在画面底部。
-6. **什么都不用画的时候用 `plain`** 纯大字，一句话砸出来。
+6. **什么都不用画的时候用 `plain`** 纯大字，一句话砸出来（居中，不是左对齐）。
 7. 手边没有能对上这句话的图卡时，**用组件把这句话讲清楚** —— 组件是 HTML 元素，
    和字幕天然对齐，也不用额外找图。配比按内容走，不必为了凑满 `full` 去硬找一张图。
+
+卡片的形状与高度、字号阶梯、每样东西什么时候动、动多快，**全在
+[references/style-spec.md](references/style-spec.md)** 里定死了。要改样式改模板，不要在单个工程里改。
 
 **样板工程**：`视频制作/稳保公办/`、`视频制作/学区择校/` —— 新片直接拷它们的 `index.html` 改内容。
 
@@ -221,6 +224,7 @@ python scripts/check_spec.py data/cues.json --shots shots.js --viz
 | 文件 | 什么时候读 |
 |---|---|
 | [references/subtitle-engine.md](references/subtitle-engine.md) | 改字幕、字幕折行、SRT 断句、字宽度量、960 陷阱 |
+| [references/style-spec.md](references/style-spec.md) | **卡片形状/高度、字号阶梯、入场时序、八种组件的动效差异 —— 改样式先读这一页** |
 | [references/visual-rules.md](references/visual-rules.md) | 定分镜、调配比、`full`/`blur`/`plain` 参数、版面固定值、`fit` 烤字保护 |
 | [references/explain-components.md](references/explain-components.md) | **选哪种组件、字段怎么填、卡片怎么修饰、组件版式踩坑** |
 | [references/audio-tts.md](references/audio-tts.md) | 口播、音色、数字读法、复读检测、响度 |
