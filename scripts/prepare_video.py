@@ -33,6 +33,7 @@ def validate_timeline(timeline):
 
 def validate_items(shot, start, end, anchors):
     items = shot.get("items", [])
+    kind = shot.get("type")
     if not isinstance(items, list) or len(items) > 6:
         raise ValueError("每镜最多放 6 个图卡或数据项。")
     for item in items:
@@ -43,8 +44,11 @@ def validate_items(shot, start, end, anchors):
             raise ValueError(f"出现时间必须在所属镜头内：{item['label']}")
         if "at" in item and not any(abs(at - anchor) < 0.002 for anchor in anchors):
             raise ValueError(f"动画出现时间需要对应字幕或词的实际起点：{item['label']}")
-        if shot.get("type") in {"track", "ring", "hbars"} and not 0 <= item.get("pct", -1) <= 100:
-            raise ValueError(f"量化图表需要来自原稿的 0–100 比例：{item['label']}")
+        if kind in {"track", "ring", "hbars"}:
+            value = item.get("pct")
+            is_percentage = kind != "hbars" or str(item.get("value", "")).strip().endswith(("%", "％"))
+            if type(value) not in (int, float) or not isfinite(value) or value < 0 or (is_percentage and value > 100):
+                raise ValueError(f"量化图表需要来自原稿的 0–100 比例或非负数量：{item['label']}")
     return items
 
 

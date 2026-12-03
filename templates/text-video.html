@@ -175,9 +175,7 @@
     background: rgba(140,190,225,.55); }
   .rail .meter::before { left: -6px; }
   .rail .meter::after { right: -6px; }
-  /* 行高上限 200 + 整块居中：min-height:108 会让 2 行只占 41%，上下空一大片。
-     注意 minmax(108px, min(200px,1fr)) 里的 min() 在网格轨道里跟 1fr 混算会退化，
-     实测就是钉死在 108 —— 所以改成 1fr 出满、再用 max-height 收整块 */
+  /* 多行用紧凑的三列布局。少量对比把名称和数值提到条形上方，条形用整行宽度。 */
   .items.hbars { grid-template-columns: 1fr; gap: 16px;
     grid-auto-rows: minmax(0, 1fr); align-content: center; max-height: 480px; }
   .items.hbars article { display: grid; align-items: center;
@@ -195,6 +193,33 @@
   .hbars .value { grid-area: 1 / 3; text-align: right; }
   .hbars .note { grid-column: 1 / -1; font-size: 27px; margin-top: -6px; padding-left: 0; }
   .hbars .note::before { display: none; }
+  .hbars .meter { height: 32px; overflow: hidden; border-radius: 8px; }
+  .hbars .meter i { border-radius: 8px 0 0 8px; }
+  .hbars .meter i::after { display: none; }
+  .hbars.percent article .meter::after { content: ""; position: absolute; top: 0; bottom: 0;
+    left: 50%; width: 2px; background: rgba(224,240,255,.32); }
+  .items.hbars.few { grid-auto-rows: auto; gap: 14px; max-height: none; }
+  .items.hbars.few article { grid-template-columns: minmax(0,1fr) auto;
+    min-height: 0; padding: 17px 36px; gap: 9px 24px; }
+  .items.hbars.few article::after { display: none; }
+  .items.hbars.few .label { font-size: 45px; }
+  .items.hbars.few .value { grid-area: 1 / 2; font-size: 68px; color: #a0d5ff; }
+  .items.hbars.few article:first-of-type .value { color: #ffda9e; }
+  .items.hbars.few .meter { grid-area: 2 / 1 / 3 / -1; height: 64px; }
+  .items.hbars.few article:first-of-type .meter i { background: linear-gradient(90deg,#b47b4c,#f8ca87); }
+  .items.hbars.few:has(article:nth-of-type(3)) .meter { height: 48px; }
+  .items.hbars.few:has(article:nth-of-type(3)) .value { font-size: 56px; }
+  .items.hbars.few:has(article:nth-of-type(3)) { gap: 10px; }
+  .items.hbars.few:has(article:nth-of-type(3)) article { padding-block: 10px; row-gap: 6px; }
+  .items.hbars.few:has(article:nth-of-type(3)) .note { font-size: 22px; margin-top: 0; }
+  .hbars-axis { display: grid; grid-template-columns: repeat(3,1fr); padding: 0 36px;
+    color: #c4d4e4; font-size: 30px; line-height: 1.1; }
+  .hbars-axis span:nth-child(2) { text-align: center; }
+  .hbars-axis span:last-child { text-align: right; }
+  .items.hbars.dense { grid-auto-rows: auto; gap: 9px; max-height: none; }
+  .items.hbars.dense article { min-height: 0; gap: 4px 16px; padding: 8px 28px; }
+  .items.hbars.dense .label, .items.hbars.dense .value { font-size: 35px; }
+  .items.hbars.dense .note { font-size: 22px; line-height: 1.18; margin-top: 0; }
   /* 条形行本身就有序号感（第 1 行/第 2 行）和右上角的数值，再叠一个 01 会打架 */
   .hbars .rank, .ladder .rank { display: none; }
 
@@ -203,10 +228,10 @@
      观众会读反（visual-rules 七·色板）。 */
   /* 中间要塞一个 84px 的 VS 章，gap 96 时它左右各只剩 6px、贴着卡片边 */
   .versus { gap: 132px; }
-  /* 对比卡固定三段（label / 大字 / note）：贴顶对齐后底边会空出一截，
-     卡看着像没装满。改成两端锚定 —— label 仍严格同线，note 落在卡底，
-     中间的大字自然居中 */
+  /* 带说明的三行卡保留首尾锚点。两行卡把标签与主文字作为一组居中。 */
   .versus article { justify-content: space-between; }
+  .items.versus.compact article { min-height: 286px; justify-content: center; gap: 18px; }
+  .items.versus.compact .label { font-size: 50px; color: #aecdec; }
   .versus article.bad {
     background: linear-gradient(180deg, rgba(40,50,74,.80), rgba(12,16,26,.86));
     border-color: rgba(246,190,206,.34); }
@@ -272,7 +297,7 @@
      白名单里的 max-width 就形同虚设（check_cap_render.cjs 会抓）。 */
   #capbar { position: absolute; left: 0; right: 0; bottom: 34px; width: fit-content;
     max-width: 1750px; margin: 0 auto; padding: 14px 40px; border-radius: 12px;
-    background: rgba(2,5,9,.60); border: 1px solid rgba(150,190,230,.14);
+    background: rgba(2,5,9,.40); border: 1px solid rgba(150,190,230,.14);
     font-size: 60px; line-height: 1.26; font-weight: 900; color: #fff;
     text-align: center; letter-spacing: .01em; white-space: nowrap;
     text-shadow: 0 2px 12px rgba(0,0,0,.7); }
@@ -383,6 +408,7 @@
     const items = shot.items ?? [];
     const cards = element("div", `items ${shot.type ?? ""}${items.length > 3 ? " dense" : ""}`);
     if (items.length <= 3) cards.classList.add("few");
+    if (shot.type === "versus" && items.length === 2 && items.every(item => !item.note)) cards.classList.add("compact");
     // band 只有一张卡时不能通栏：内容全挤在左边、右边空一大片。收窄居中（track 要留全宽给进度条）
     if (items.length === 1 && shot.type === "band") cards.classList.add("single");
     // 胶囊行要排成一行，5 颗挤进 3 列会折出第二行、左边吊着；
@@ -393,11 +419,13 @@
       : items.length === 4 ? 2 : Math.min(3, items.length || 1);
     cards.style.setProperty("--columns", columns);
 
-    // hbars 的 pct 有时写的是「人数」（180/242/284…），直接当宽度会被裁成满格 ——
-    // 一律按同组最大值归一化，条长才真的反映数据
+    // 百分比使用共同的 0–100% 基线。人数等数量按本组最大值缩放。
     const withMeter = ["track", "ring", "hbars"].includes(shot.type);
+    const percentBars = shot.type === "hbars" && items.length > 0
+      && items.every(item => /[%％]$/.test(String(item.value ?? "").trim()));
+    if (percentBars) cards.classList.add("percent");
     const maxPct = shot.type === "hbars"
-      ? Math.max(1, ...items.map((it) => Number(it.pct) || 0)) : 1;
+      ? (percentBars ? 100 : Math.max(1, ...items.map((it) => Number(it.pct) || 0))) : 1;
 
     // 阶梯高度要撑到内容区 ≥60%，否则 3 级小卡只占下半截，上半屏一片空白
     const ladderStep = Math.min(95, 300 / Math.max(1, items.length - 1));
@@ -467,12 +495,17 @@
 
       cards.append(article);
       return {
-        el: article, index, labelEl, noteEl, meter, fill,
+        el: article, index, at: item.at, labelEl, noteEl, meter, fill,
         valueWrap: value ? value.wrap : null,
         nums: value ? value.nums : [],
         sweepBar, targetPct, shownHeight, type: shot.type,
       };
     });
+    if (percentBars && items.length <= 3) {
+      const axis = element("div", "hbars-axis");
+      for (const tick of ["0%", "50%", "100%"]) axis.append(element("span", "", tick));
+      cards.append(axis);
+    }
 
     // 两张卡的对比镜，中间补一个 VS 圆章
     let vsBadge = null;
@@ -492,20 +525,34 @@
   }
 
   const frames = data.shots.map(buildShot);
+  const visualKey = ({ mode, img, fit, title, hi, line2, kicker, foot, type, items }) =>
+    JSON.stringify([mode, img, fit, title, hi, line2, kicker, foot, type, items]);
+  for (let i = 0; i < frames.length; i++) {
+    const entry = frames[i];
+    const { shot } = entry;
+    const previous = frames[i - 1];
+    const adjacent = previous?.shot.t1 === shot.t0;
+    entry.visualStart = adjacent && visualKey(previous.shot) === visualKey(shot) ? previous.visualStart : shot.t0;
+    const sharedImage = adjacent && shot.img && previous.shot.img === shot.img
+      && previous.shot.mode === shot.mode && previous.shot.fit === shot.fit;
+    entry.cameraSpan = sharedImage ? previous.cameraSpan : { start: shot.t0, end: shot.t1 };
+    entry.cameraSpan.end = shot.t1;
+  }
   window.CUES = CUES;
   window.__duration = data.duration;
 
-  function applyCard(card, time, t0, shotDur) {
+  function applyCard(card, time, t0) {
     const { el } = card;
+    const start = card.at ?? t0 + card.index * 0.09;
     // 入场：卡与卡之间 0.09s 错开，同镜最多 5 张也只要 0.36s
-    const enter = seg(time, t0 + card.index * 0.09, 0.52);
+    const enter = seg(time, start, 0.52);
     const e = easeOut(enter);
     // 镜头后段极缓的呼吸，避免长镜完全静止（幅度 2px，看不出来但「活着」）
     const breath = Math.sin((time - t0) * 1.5 + card.index * 1.2) * 2;
 
     if (card.type === "ladder") {
       // 阶梯从底部升起，不是淡入
-      const grow = easeOut(seg(time, t0 + 0.10 + card.index * 0.11, 0.62));
+      const grow = easeOut(seg(time, (card.at ?? t0 + card.index * 0.11) + 0.10, 0.62));
       el.style.opacity = 1;
       el.style.transform = `translateY(${(1 - grow) * (card.shownHeight + 24)}px)`;
       el.style.height = `${Math.max(0, card.shownHeight * grow)}px`;
@@ -519,30 +566,30 @@
     }
 
     // 内部依次出场：小字 → 数字 → 说明 → 条形
-    const pLabel = easeOut(seg(time, t0 + card.index * 0.09 + 0.06, 0.42));
+    const pLabel = easeOut(seg(time, start + 0.06, 0.42));
     card.labelEl.style.opacity = pLabel;
     card.labelEl.style.transform = `translateY(${(1 - pLabel) * 14}px)`;
 
     if (card.valueWrap) {
-      const pVal = easeOut(seg(time, t0 + card.index * 0.09 + 0.18, 0.46));
+      const pVal = easeOut(seg(time, start + 0.18, 0.46));
       card.valueWrap.style.opacity = pVal;
       card.valueWrap.style.transform = `translateY(${(1 - pVal) * 18}px)`;
       // 数字滚动：比容器慢一点，形成「落定」的余味
       card.nums.forEach((n, ni) => {
-        const p = easeOut(seg(time, t0 + card.index * 0.09 + 0.24 + ni * 0.20, 0.85));
+        const p = easeOut(seg(time, start + 0.24 + ni * 0.20, 0.85));
         const v = lerp(n.from, n.to, p);
         n.el.textContent = v.toFixed(n.dec);
       });
     }
 
     if (card.noteEl) {
-      const pNote = easeOut(seg(time, t0 + card.index * 0.09 + 0.34, 0.46));
+      const pNote = easeOut(seg(time, start + 0.34, 0.46));
       card.noteEl.style.opacity = pNote;
       card.noteEl.style.transform = `translateY(${(1 - pNote) * 12}px)`;
     }
 
     if (card.meter) {
-      const pBar = easeInOut(seg(time, t0 + card.index * 0.09 + 0.30, 0.90));
+      const pBar = easeInOut(seg(time, start + 0.30, 0.90));
       const pct = card.targetPct * pBar;
       if (card.type === "ring") {
         card.meter.style.setProperty("--pct", `${pct}%`);
@@ -563,8 +610,7 @@
       lastActive = active;
     }
 
-    const t0 = active.shot.t0;
-    const dur = active.shot.t1 - active.shot.t0;
+    const t0 = active.visualStart;
 
     // 眉标先浮上来：它比标题早 0.1s，让「这段在讲什么」先落到观众眼里
     if (active.kicker) {
@@ -585,13 +631,16 @@
 
     // 底图极缓推镜：图卡 1.000→1.035，模糊底 1.12→1.155；fit 的图卡只到 1.02 免得压字幕
     if (active.image) {
-      const p = clamp01((time - t0) / Math.max(1, dur));
+      const { start, end } = active.cameraSpan;
+      const p = seg(time, start, Math.max(1, end - start));
       const from = active.shot.mode === "blur" ? 1.12 : 1.0;
       const to = active.shot.mode === "blur" ? 1.155 : (active.shot.fit ? 1.02 : 1.035);
-      active.image.style.transform = `scale(${lerp(from, to, easeInOut(p)).toFixed(4)})`;
+      const arc = Math.sin(Math.PI * p);
+      const drift = active.shot.mode === "blur" ? `translate(${(30 * arc).toFixed(2)}px, ${(-12 * Math.sin(2 * Math.PI * p)).toFixed(2)}px) ` : "";
+      active.image.style.transform = `${drift}scale(${lerp(from, to, easeInOut(p)).toFixed(4)})`;
     }
 
-    for (const card of active.cards) applyCard(card, time, t0, dur);
+    for (const card of active.cards) applyCard(card, time, t0);
 
     // 结论行最后落：卡片都到位了再说「所以呢」
     if (active.foot) {
