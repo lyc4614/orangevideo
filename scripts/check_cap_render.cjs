@@ -83,7 +83,15 @@ function findChrome() {
       await new Promise((r) => setTimeout(r, 18));
       const bb = bar.getBoundingClientRect();
       if (bb.width > maxW) maxW = bb.width;
-      const rects = inner.getClientRects().length;
+      // 行内含 <b class="cnum/chl"> 分色节点时，getClientRects() 会按水平片段拆成多个同排矩形；
+      // 按垂直中心聚类统计真实渲染行数，既放行同行分色，又不漏抓任何真实折行。
+      const rawRects = Array.from(inner.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      const rowMids = [];
+      for (const r of rawRects) {
+        const mid = (r.top + r.bottom) / 2;
+        if (!rowMids.some((m) => Math.abs(m - mid) < oneLine * 0.45)) rowMids.push(mid);
+      }
+      const rects = rowMids.length;
       const lines = Math.round(bb.height / oneLine);
       const txt = c.t !== undefined ? c.t : c.text;
       const content = inner.textContent.trim();

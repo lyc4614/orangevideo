@@ -66,7 +66,7 @@ orangevideo/
 ├── references/
 │   ├── visual-rules.md           镜头模式与配比、full/blur/plain 参数、版面固定值、fit 烤字保护
 │   ├── explain-components.md     8 种解释层组件：分档/轨道/环形/条形/阶梯/分击/对比/胶囊
-│   ├── subtitle-engine.md        双源合并、字宽度量、断点惩罚、960 陷阱
+│   ├── subtitle-engine.md        双源合并、字宽度量、断点惩罚、双色重点高亮、960 陷阱
 │   ├── audio-tts.md              固定音色、本地轻播客口播、数字读法、复读检测与响度
 │   ├── text-to-video.md          原稿起片、词级对齐、分镜、渲染与交付
 │   └── render-pipeline.md        puppeteer 渲染、TV range 编码、四项体检、交付归档

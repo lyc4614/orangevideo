@@ -13,6 +13,7 @@
 
   :root {
     --c-accent: #7FE3F5;          /* 青：正确 / 强调 */
+    --c-gold: #FFD88A;            /* 暖金：字幕数字高亮 */
     --c-bad: #F6BECE;             /* 粉：只标错的那一边 */
     --c-ink: #C9D9E7;             /* 正文 */
     --c-dim: #8FA8C2;             /* 次级 */
@@ -301,6 +302,8 @@
     font-size: 60px; line-height: 1.26; font-weight: 900; color: #fff;
     text-align: center; letter-spacing: .01em; white-space: nowrap;
     text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  #capbar b.cnum { color: var(--c-gold); font-weight: 900; }
+  #capbar b.chl { color: var(--c-accent); font-weight: 900; }
 </style>
 <main id="stage">
   <div id="capbar"><span></span></div>
@@ -601,7 +604,75 @@
 
   }
 
+  const AUTO_NUM_RE = /C9|\d+(?:\.\d+)?(?:\s*(?:[-~～—–]|到|至)\s*\d+(?:\.\d+)?)?(?:[%％+＋]|多?分|万多?名?|千多?名?|亿|万|千|百|名|人|个|所|倍|年|级|档)?|(?:[一二三四五六七八九十两零]+(?:万|千)[一二三四五六七八九十两零千百]*(?:名|人|元)?|[一二三四五六七八九十两]+(?:多|来)分)/g;
+
+  function splitByToken(parts, token, cls) {
+    const out = [];
+    for (const part of parts) {
+      if (part.cls || !part.text.includes(token)) {
+        out.push(part);
+        continue;
+      }
+      const segs = part.text.split(token);
+      segs.forEach((seg, idx) => {
+        if (seg) out.push({ text: seg, cls: null });
+        if (idx < segs.length - 1) out.push({ text: token, cls });
+      });
+    }
+    return out;
+  }
+
+  function toTokenList(val) {
+    if (!val) return [];
+    const arr = Array.isArray(val) ? val : [val];
+    return [...new Set(arr.map((s) => String(s).trim()).filter(Boolean))]
+      .sort((a, b) => b.length - a.length);
+  }
+
+  function renderCaption(cue) {
+    subtitle.replaceChildren();
+    const raw = cue?.text ?? "";
+    if (!raw) return;
+
+    let parts = [{ text: raw, cls: null }];
+    for (const tk of toTokenList(cue.hl)) parts = splitByToken(parts, tk, "chl");
+    for (const tk of toTokenList(cue.num)) parts = splitByToken(parts, tk, "cnum");
+
+    if (!cue.noAutoNum) {
+      const allAuto = raw.match(AUTO_NUM_RE) ?? [];
+      const skipShortYear = allAuto.length > 1;
+      const finalParts = [];
+      for (const part of parts) {
+        if (part.cls) {
+          finalParts.push(part);
+          continue;
+        }
+        let last = 0;
+        AUTO_NUM_RE.lastIndex = 0;
+        let m;
+        while ((m = AUTO_NUM_RE.exec(part.text))) {
+          const hit = m[0];
+          if (skipShortYear && /^\d{2}年$/.test(hit)) continue;
+          if (m.index > last) finalParts.push({ text: part.text.slice(last, m.index), cls: null });
+          finalParts.push({ text: hit, cls: "cnum" });
+          last = m.index + hit.length;
+        }
+        if (last < part.text.length) finalParts.push({ text: part.text.slice(last), cls: null });
+      }
+      parts = finalParts;
+    }
+
+    for (const part of parts) {
+      if (!part.cls) {
+        subtitle.append(document.createTextNode(part.text));
+      } else {
+        subtitle.append(element("b", part.cls, part.text));
+      }
+    }
+  }
+
   let lastActive = null;
+  let lastCue = undefined;
   window.__render = (time) => {
     const active = frames.find(({ shot }) => shot.t0 <= time && time < shot.t1) ?? frames.at(-1);
     // 切镜时才动 hidden，别每帧重排 77 个 section
@@ -656,8 +727,11 @@
       active.vsBadge.style.transform = `scale(${(0.76 + 0.24 * p).toFixed(3)})`;
     }
 
-    const cue = CUES.find((line) => line.t0 <= time && time < line.t1);
-    subtitle.textContent = cue?.text ?? "";
+    const cue = CUES.find((line) => line.t0 <= time && time < line.t1) ?? null;
+    if (cue !== lastCue) {
+      renderCaption(cue);
+      lastCue = cue;
+    }
     bar.hidden = !cue;
   };
   window.__render(0);

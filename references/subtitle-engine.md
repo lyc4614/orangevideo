@@ -80,10 +80,18 @@ const seg = src.slice(cuts[i], cuts[i+1])
           font-size:60px; line-height:1.26; font-weight:900; color:#fff;
           text-align:center; letter-spacing:.01em; white-space:nowrap;
           text-shadow:0 2px 12px rgba(0,0,0,.7); }
+#capbar b.cnum { color:#FFD88A; font-weight:900; }
+#capbar b.chl  { color:#7FE3F5; font-weight:900; }
 ```
 
 `white-space:nowrap` 是最后一道保险：算法出错塞了长句，它会横向溢出被质检抓到，
 而不是悄悄折成两行。**不要改成 `normal` 去「自动适应」。**
+
+### 双色重点高亮（数字暖金 `#FFD88A` + 重点词主题青 `#7FE3F5`）
+
+- **数字与量级（`<b class="cnum">`，暖金 `#FFD88A`）**：模板默认自动识别分数、位次、百分比、梯队代号（如 `425分`、`30万名`、`58.1%`、`985`、`211`、`C9`）及常见中文数量词（如 `三万`、`五六千`、`六万四千名`、`十来分`）；当同一行已有核心分值/位次时，自动跳过句首简写年份（如 `26年`）以免抢视线。特殊量词可在 `cues.json` 单条上补充 `"num": ["八个台阶"]`，无需自动识别的行可设 `"noAutoNum": true`。
+- **关键结论与重点词（`<b class="chl">`，主题青 `#7FE3F5`）**：在 `cues.json` 的对应行写 `"hl": "民办本科"`（或短数组），按句意克制点睛，一般每条 **0–1 处核心词**，不要把整句染花。
+- **DOM 契约**：`cues[].text` 必须保持纯文本，高亮节点在渲染时用 `<b>` 挂在 `#capbar > span` 内（不要嵌 `<span>` 或把 HTML 写进 `text`），确保 `check_spec.py` 字宽核算与 `check_cap_render.cjs` 单行/文本一致性校验零冲突。
 
 ### 字幕黑底默认 40% 不透明度
 

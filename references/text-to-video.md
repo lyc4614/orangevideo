@@ -150,6 +150,7 @@ python "path/to/orangevideo/scripts/check_spec.py" data/cues.json
   | `items[].lo` / `hi` | `track` | 轨道量程两端的端点数字。`value` 含 `→` 时会自动省掉右上角大字 |
   | `items[].on` | 任意 | 这张卡是「这一句正在讲的」，抬亮底色 + 青边 |
   | `items[].bad` | 任意 | 粉色 = 错的那一边，只能显式标，别按位置轮 |
+  | `lines[].hl` / `num` | `cues.json` | 字幕条双色点睛：数字默认自动染暖金 `#FFD88A`（特殊量词可补 `num`），每条标 0–1 处核心重点词 `hl` 染主题青 `#7FE3F5` |
 - `prepare_video.py` 会校验字幕和镜头时长、素材路径、动画锚点及镜头配比，生成 `index.html` 与 `video-data.js`。
   只有一两镜的短样片按语义制作。
 
